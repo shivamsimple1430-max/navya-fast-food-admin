@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1C1411">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Navya Admin Panel — Prop. Pankaj</title>
+<link rel="manifest" href="navya-admin-manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231C1411'/%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='none' stroke='%23F59E0B' stroke-width='3'/%3E%3Cpath d='M14 44l5-22 13 10 13-10 5 22H14z' fill='%23F59E0B'/%3E%3Crect x='14' y='46' width='36' height='5' rx='2.5' fill='%23FDE68A'/%3E%3C/svg%3E">
+<script src="./config.js"></script>
+<style>
+:root {
+  --bg: #FAF6F1; --surface: #FFFFFF; --espresso: #1C1411; --espresso-2: #2D1F19;
+  --gold: #F59E0B; --gold-soft: #FEF3C7; --brand: #DC2626; --brand-orange: #EA580C;
+  --text: #1F1814; --muted: #6B5E55; --border: #EADFD3;
+  --green: #059669; --green-soft: #ECFDF5; --red: #DC2626; --red-soft: #FEF2F2; --blue: #2563EB; --amber: #D97706;
+  --radius: 18px; --radius-lg: 24px;
+  --shadow-xs: 0 2px 8px rgba(28,20,17,0.06); --shadow-md: 0 18px 40px rgba(28,20,17,0.18);
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.48; min-height: 100vh; }
+button, input, textarea, select { font-family: inherit; }
+button { cursor: pointer; border: none; background: none; color: inherit; touch-action: manipulation; }
+a { color: inherit; text-decoration: none; }
+.hidden { display: none !important; }
+
+/* ---------- FULL-SCREEN WHATSAPP OTP LOGIN GATE ---------- */
+.login-gate {
+  min-height: 100vh; display: grid; place-items: center; padding: 20px 14px;
+  background: radial-gradient(circle at 20% 0%, #431B12 0%, #1C1411 55%, #110B09 100%);
+  color: #fff;
+}
+.login-card {
+  width: 100%; max-width: 420px; background: linear-gradient(160deg, #241915, #17100D);
+  border: 1.5px solid rgba(245,158,11,0.4); border-radius: 26px; padding: 26px 22px;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.55);
+}
+.crown-badge { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 20px; background: linear-gradient(135deg, #F59E0B, #EA580C); display: grid; place-items: center; font-size: 2rem; box-shadow: 0 10px 26px rgba(245,158,11,0.35); }
+.login-title { text-align: center; font-size: 1.32rem; font-weight: 900; color: #FDE68A; }
+.login-sub { text-align: center; font-size: 0.8rem; color: #D6C7BC; margin: 4px 0 18px; }
+.login-card label { font-size: 0.8rem; font-weight: 700; color: #FDE68A; display: block; margin-bottom: 5px; }
+.login-card .form-control { background: #2D211B; border: 1.5px solid #4A382F; color: #fff; }
+.login-card .form-control:focus { border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245,158,11,0.18); }
+.info-dark { background: rgba(245,158,11,0.13); color: #FDE68A; border: 1px solid rgba(245,158,11,0.35); border-radius: 12px; padding: 10px 12px; font-size: 0.78rem; margin-bottom: 13px; line-height: 1.48; }
+.err-dark { background: rgba(220,38,38,0.18); color: #FCA5A5; border: 1px solid rgba(220,38,38,0.45); border-radius: 11px; padding: 9px 11px; font-size: 0.8rem; font-weight: 700; margin-bottom: 12px; }
+.otp-input { letter-spacing: 0.44em; font-size: 1.4rem; font-weight: 900; text-align: center; }
+.otp-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: #D6C7BC; margin: -4px 0 13px; }
+.shake { animation: shake 0.3s ease; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* ---------- ADMIN APP SHELL ---------- */
+.admin-app { padding-bottom: calc(88px + var(--safe-b)); }
+.admin-header {
+  position: sticky; top: 0; z-index: 50; padding-top: var(--safe-t);
+  background: linear-gradient(135deg, #1C1411, #2D1D16); color: #fff;
+  border-bottom: 1px solid rgba(245,158,11,0.28); box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+}
+.hdr-inner { max-width: 1100px; margin: 0 auto; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hdr-brand { display: flex; align-items: center; gap: 10px; }
+.hdr-crown { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #F59E0B, #EA580C); display: grid; place-items: center; font-size: 1.25rem; }
+.hdr-title { font-size: 1rem; font-weight: 900; color: #FDE68A; line-height: 1.15; }
+.hdr-sub { font-size: 0.7rem; color: #D6C7BC; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.sync-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.64rem; font-weight: 800; background: rgba(16,185,129,0.2); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.4); }
+.sync-pill.offline { background: rgba(245,158,11,0.2); color: #FDE68A; border-color: rgba(245,158,11,0.4); }
+.hdr-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+.toggle-switch { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+.toggle-track { width: 32px; height: 18px; border-radius: 999px; background: #6B7280; position: relative; transition: background 0.18s; }
+.toggle-track.on { background: #10B981; }
+.toggle-knob { width: 14px; height: 14px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: transform 0.18s; }
+.toggle-track.on .toggle-knob { transform: translateX(14px); }
+
+.desk-tabs { display: none; max-width: 1100px; margin: 0 auto; padding: 0 14px 10px; gap: 8px; }
+.desk-tab { padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; color: #D6C7BC; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); }
+.desk-tab.active { background: linear-gradient(135deg, #F59E0B, #EA580C); color: #fff; border-color: transparent; }
+
+.main-wrap { max-width: 1100px; margin: 0 auto; padding: 14px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+@media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } .desk-tabs { display: flex; } .bottom-nav { display: none !important; } }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow-xs); }
+.kpi-card.hl { background: linear-gradient(135deg, #FFFBEB, #FEF3C7); border-color: #FCD34D; }
+.kpi-card.rev { background: linear-gradient(135deg, #ECFDF5, #D1FAE5); border-color: #6EE7B7; }
+.kpi-label { font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+.kpi-val { font-size: 1.48rem; font-weight: 900; color: var(--espresso); margin: 2px 0; }
+.kpi-sub { font-size: 0.7rem; color: var(--muted); }
+
+.apanel { display: none; animation: fadeIn 0.2s ease; }
+.apanel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow-xs); }
+.sec-sub { font-size: 0.8rem; color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 15px; border-radius: 12px; font-size: 0.86rem; font-weight: 800; transition: transform 0.13s; }
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: linear-gradient(135deg, #DC2626, #EA580C); color: #fff; }
+.btn-amber { background: linear-gradient(135deg, #D97706, #F59E0B); color: #fff; }
+.btn-green { background: linear-gradient(135deg, #059669, #10B981); color: #fff; }
+.btn-red { background: linear-gradient(135deg, #B91C1C, #EF4444); color: #fff; }
+.btn-blue { background: linear-gradient(135deg, #1D4ED8, #3B82F6); color: #fff; }
+.btn-dark { background: var(--espresso); color: #FDE68A; }
+.btn-wa { background: #16A34A; color: #fff; }
+.btn-outline { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+.btn-soft-red { background: var(--red-soft); color: var(--red); border: 1px solid rgba(220,38,38,0.22); }
+.btn-sm { padding: 7px 11px; font-size: 0.77rem; border-radius: 9px; }
+.btn-full { width: 100%; }
+
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.form-group label { font-size: 0.8rem; font-weight: 700; color: var(--espresso); }
+.form-control { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; font-size: 0.9rem; outline: none; }
+.form-control:focus { border-color: var(--brand-orange); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }
+
+.filter-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 11px; scrollbar-width: none; }
+.filter-chips::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; padding: 7px 13px; border-radius: 999px; font-size: 0.79rem; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+.chip.active { background: var(--espresso); color: #FDE68A; border-color: var(--espresso); }
+
+.status-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+.st-pending { background: #FEF3C7; color: #92400E; } .st-accepted { background: #D1FAE5; color: #065F46; }
+.st-preparing { background: #FFEDD5; color: #9A3412; } .st-out { background: #DBEAFE; color: #1E40AF; }
+.st-delivered { background: #DCFCE7; color: #166534; } .st-rejected { background: #FEE2E2; color: #991B1B; }
+.st-unavailable { background: #FEF3C7; color: #92400E; border: 1px dashed #D97706; }
+
+.orders-stack { display: flex; flex-direction: column; gap: 12px; }
+.order-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 15px; box-shadow: var(--shadow-xs); }
+.order-card.is-pending { border-left: 5px solid var(--amber); }
+.order-card.is-accepted, .order-card.is-delivered { border-left: 5px solid var(--green); }
+.order-card.is-preparing { border-left: 5px solid var(--brand-orange); }
+.order-card.is-out { border-left: 5px solid var(--blue); }
+.order-card.is-rejected { border-left: 5px solid var(--red); }
+.order-card.is-unavailable { border-left: 5px solid #B45309; }
+.order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.order-id { font-size: 0.95rem; font-weight: 900; }
+.order-time { font-size: 0.74rem; color: var(--muted); }
+.order-items-box { background: #FFF9F3; border: 1px solid var(--border); border-radius: 11px; padding: 9px 11px; margin: 8px 0; font-size: 0.85rem; }
+.order-info-line { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.order-note-banner { background: #FEF3C7; color: #78350F; border-radius: 9px; padding: 6px 10px; font-size: 0.79rem; font-weight: 700; margin-top: 7px; }
+.order-total-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+.order-total-amt { font-size: 1.1rem; font-weight: 900; color: #991B1B; }
+.admin-decision-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.quick-note-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.qnote-chip { font-size: 0.69rem; font-weight: 700; background: #F5F0EB; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); }
+
+.admin-item-row { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.admin-item-left { display: flex; align-items: center; gap: 10px; min-width: 185px; flex: 1; }
+.admin-item-ico { width: 44px; height: 44px; border-radius: 12px; background: #FFF1E6; display: grid; place-items: center; font-size: 1.5rem; flex-shrink: 0; }
+.admin-item-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.inline-price { width: 80px; padding: 6px 8px; border-radius: 9px; border: 1.5px solid var(--border); font-size: 0.86rem; font-weight: 800; text-align: center; }
+.avail-pill { padding: 6px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; border: 1.5px solid transparent; }
+.avail-pill.is-on { background: var(--green-soft); color: var(--green); border-color: rgba(5,150,105,0.35); }
+.avail-pill.is-off { background: var(--red-soft); color: var(--red); border-color: rgba(220,38,38,0.35); }
+
+.cust-dir-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 13px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* Bottom Nav */
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 48; background: #1C1411; color: #D6C7BC; border-top: 1px solid rgba(245,158,11,0.28); display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 4px calc(7px + var(--safe-b)); }
+.bnav-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.64rem; font-weight: 700; padding: 3px 2px; }
+.bnav-btn.active { color: #FDE68A; }
+.bnav-btn.active .bpill { background: rgba(245,158,11,0.2); }
+.bpill { padding: 4px 10px; border-radius: 999px; font-size: 1.08rem; }
+.badge-count { position: absolute; top: 0; right: 10px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #EF4444; color: #fff; font-size: 0.63rem; font-weight: 800; display: grid; place-items: center; }
+
+/* Modals */
+.modal-overlay { position: fixed; inset: 0; z-index: 70; background: rgba(18,12,10,0.7); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 14px; }
+.modal-box { width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 22px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+.modal-box.qr-modal-box { max-width: 420px; background: transparent; padding: 0; box-shadow: none; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.close-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(120,113,108,0.14); font-size: 1.25rem; display: grid; place-items: center; }
+.emoji-picker { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin-top: 4px; }
+.emoji-opt { height: 36px; border-radius: 9px; border: 1px solid var(--border); background: #FFF9F3; font-size: 1.2rem; display: grid; place-items: center; }
+.emoji-opt.sel { border: 2px solid var(--brand); background: #FEE2E2; }
+
+/* QR Intro Card */
+.intro-card-wrap { background: linear-gradient(155deg, #1E1310 0%, #2D1610 52%, #19110E 100%); border: 2px solid rgba(245,158,11,0.55); border-radius: 26px; overflow: hidden; color: #fff; }
+.intro-card-top { background: linear-gradient(135deg, #991B1B, #DC2626 55%, #EA580C); padding: 18px 18px 14px; text-align: center; position: relative; }
+.intro-card-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.3); color: #fff; font-size: 1.2rem; display: grid; place-items: center; }
+.intro-crest { width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 17px; background: #fff; color: #B91C1C; display: grid; place-items: center; font-size: 1.85rem; }
+.intro-card-body { padding: 16px 18px 18px; text-align: center; }
+.qr-mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: rgba(255,255,255,0.08); border-radius: 12px; padding: 4px; margin-bottom: 13px; }
+.qr-mode-btn { padding: 6px 4px; border-radius: 9px; font-size: 0.69rem; font-weight: 800; color: #D6C7BC; }
+.qr-mode-btn.active { background: linear-gradient(135deg, #F59E0B, #EA580C); color: #fff; }
+.qr-frame { display: inline-flex; background: #fff; padding: 12px; border-radius: 18px; margin-bottom: 10px; }
+.qr-frame canvas { display: block; width: 196px; height: 196px; image-rendering: pixelated; }
+.qr-caption { font-size: 0.75rem; font-weight: 700; color: #FDE68A; margin-bottom: 11px; }
+.qr-details-box { background: rgba(255,255,255,0.07); border: 1px solid rgba(245,158,11,0.28); border-radius: 14px; padding: 11px 13px; text-align: left; font-size: 0.8rem; line-height: 1.55; margin-bottom: 13px; }
+.qr-details-box div { display: flex; align-items: center; gap: 7px; }
+.qr-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+
+.empty-state { text-align: center; padding: 28px 16px; color: var(--muted); }
+.empty-state .big-em { font-size: 2.5rem; margin-bottom: 6px; }
+.toast-box { position: fixed; top: calc(70px + var(--safe-t)); left: 50%; transform: translateX(-50%) translateY(-12px); z-index: 95; background: var(--espresso); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.22s ease; max-width: 92vw; text-align: center; border: 1px solid rgba(245,158,11,0.4); }
+.toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.spinner { width: 15px; height: 15px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ==================== SCREEN 1: ADMIN WHATSAPP OTP LOGIN GATE ==================== -->
+<div class="login-gate" id="loginGate">
+  <div class="login-card" id="loginCard">
+    <div class="crown-badge">👑</div>
+    <h1 class="login-title">Navya Admin Panel</h1>
+    <p class="login-sub">Navya Fast Food Corner &amp; Tiffin Service • Prop. Pankaj</p>
+
+    <div class="info-dark hidden" id="setupBanner">
+      <strong>⚠️ Telegram Server Connect Karna Baaki Hai (₹0 Setup)</strong><br>
+      1. Google Sheet → Apps Script mein <code>navya-telegram-9335778716-Code.js</code> paste karke <code>QUICK_SETUP</code> mein Telegram Bot Token &amp; Chat ID dalein.<br>
+      2. <code>setupSheets</code> run karke Web App deploy karein aur <code>/exec</code> URL copy karein.<br>
+      3. Wahi <code>/exec</code> URL <code>config.js</code> ke <code>BACKEND_URL</code> mein paste karein.
+    </div>
+
+    <div class="err-dark hidden" id="loginErr"></div>
+
+    <form id="otpStep1">
+      <div class="form-group">
+        <label for="adminPhoneInp">Admin Mobile Number (ID)</label>
+        <input class="form-control" id="adminPhoneInp" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="9335778716" autocomplete="username" required>
+      </div>
+      <button type="submit" class="btn btn-blue btn-full" id="sendOtpBtn">✈️ Send 6-Digit OTP on Telegram</button>
+    </form>
+
+    <form id="otpStep2" class="hidden">
+      <div class="info-dark" id="otpSentMsg"></div>
+      <div class="form-group">
+        <label for="adminOtpInp">Enter 6-Digit Telegram OTP</label>
+        <input class="form-control otp-input" id="adminOtpInp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------" required>
+      </div>
+      <div class="otp-meta">
+        <span id="otpExpLbl">Valid for 05:00</span>
+        <button type="button" id="resendOtpBtn" style="color:#FDE68A;font-weight:800;" disabled>Resend in 60s</button>
+      </div>
+      <button type="submit" class="btn btn-amber btn-full" id="verifyOtpBtn" style="margin-bottom:8px;">🔓 Verify OTP &amp; Unlock Admin</button>
+      <button type="button" class="btn btn-outline btn-full btn-sm" id="backNumBtn" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">Change Number</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 2: FULL ADMIN DASHBOARD ==================== -->
+<div class="admin-app hidden" id="adminApp">
+  <header class="admin-header">
+    <div class="hdr-inner">
+      <div class="hdr-brand">
+        <div class="hdr-crown">👑</div>
+        <div>
+          <div class="hdr-title" id="hdrShopName">Navya Admin Panel</div>
+          <div class="hdr-sub"><span id="hdrOwnerLbl">Prop. Pankaj</span> <span class="sync-pill" id="syncPill">● LIVE SYNC</span></div>
+        </div>
+      </div>
+      <div class="hdr-controls">
+        <div class="toggle-switch" id="shopOpenToggle" role="switch" aria-checked="true" tabindex="0">
+          <span id="shopOpenLbl">Shop OPEN</span>
+          <div class="toggle-track on" id="shopOpenTrack"><div class="toggle-knob"></div></div>
+        </div>
+        <button type="button" class="btn btn-sm" id="soundToggleBtn" style="background:rgba(255,255,255,0.12);color:#fff;">🔔</button>
+        <button type="button" class="btn btn-amber btn-sm" id="hdrQrBtn">🎴 QR</button>
+        <button type="button" class="btn btn-red btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+    <nav class="desk-tabs" id="deskTabs">
+      <button type="button" class="desk-tab active" data-tab="orders">📦 Live Orders</button>
+      <button type="button" class="desk-tab" data-tab="menu">🍔 Menu &amp; Pricing</button>
+      <button type="button" class="desk-tab" data-tab="tiffin">🍱 Tiffin Plans</button>
+      <button type="button" class="desk-tab" data-tab="customers">👥 Customers</button>
+      <button type="button" class="desk-tab" data-tab="settings">⚙️ Shop &amp; QR Settings</button>
+    </nav>
+  </header>
+
+  <main class="main-wrap">
+    <div class="kpi-grid">
+      <div class="kpi-card hl"><div class="kpi-label">Pending Orders</div><div class="kpi-val" id="kpiPending">0</div><div class="kpi-sub">Action required</div></div>
+      <div class="kpi-card rev"><div class="kpi-label">Confirmed Revenue</div><div class="kpi-val" id="kpiRevenue">₹0</div><div class="kpi-sub">Accepted / Delivered</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-val" id="kpiOrders">0</div><div class="kpi-sub" id="kpiTiffins">0 tiffins</div></div>
+      <div class="kpi-card"><div class="kpi-label">Customers / Stock</div><div class="kpi-val" id="kpiCustomers">0</div><div class="kpi-sub" id="kpiUnavail">0 out of stock</div></div>
+    </div>
+
+    <!-- TAB 1: LIVE ORDERS -->
+    <section class="apanel active" id="tab-orders">
+      <div class="filter-chips" id="orderFilters">
+        <button type="button" class="chip active" data-of="all">All</button>
+        <button type="button" class="chip" data-of="Pending">Pending</button>
+        <button type="button" class="chip" data-of="Accepted">Accepted</button>
+        <button type="button" class="chip" data-of="Preparing">Preparing</button>
+        <button type="button" class="chip" data-of="Out for Delivery">Out for Delivery</button>
+        <button type="button" class="chip" data-of="Delivered">Delivered</button>
+        <button type="button" class="chip" data-of="Rejected">Rejected</button>
+        <button type="button" class="chip" data-of="Not Available">Not Available</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+        <span class="sec-sub">Customer APK se aaye orders har 8 second mein auto-sync hote hain.</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" id="syncNowBtn">↻ Sync Now</button>
+          <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">📥 Export CSV</button>
+        </div>
+      </div>
+      <div class="orders-stack" id="ordersList"></div>
+    </section>
+
+    <!-- TAB 2: MENU & PRICING -->
+    <section class="apanel" id="tab-menu">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div><h3 style="font-size:1.02rem;font-weight:900;">Item Add / Remove, Pricing &amp; Stock</h3><p class="sec-sub">Har change seedha Customer APK par live update hota hai.</p></div>
+          <button type="button" class="btn btn-primary btn-sm" id="addItemBtn">+ Add New Item</button>
+        </div>
+        <input type="search" class="form-control" id="menuSearchInp" placeholder="Search menu item..." style="margin-bottom:12px;">
+        <div id="menuList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TIFFIN PLANS -->
+    <section class="apanel" id="tab-tiffin">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div><h3 style="font-size:1.02rem;font-weight:900;">Tiffin Plans Manager</h3><p class="sec-sub">Monthly / Single tiffin rates aur availability control karein.</p></div>
+          <button type="button" class="btn btn-green btn-sm" id="addTiffinBtn">+ Add Plan</button>
+        </div>
+        <div id="tiffinList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CUSTOMERS DIRECTORY -->
+    <section class="apanel" id="tab-customers">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div><h3 style="font-size:1.02rem;font-weight:900;">Registered Customers &amp; Order History</h3><p class="sec-sub">Customer APK par register ya order karne wale sabhi customers ki details.</p></div>
+          <button type="button" class="btn btn-outline btn-sm" id="refreshCustBtn">↻ Refresh</button>
+        </div>
+        <input type="search" class="form-control" id="custSearchInp" placeholder="Search by name, mobile or address..." style="margin-bottom:12px;">
+        <div id="customersList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SHOP & QR SETTINGS -->
+    <section class="apanel" id="tab-settings">
+      <div class="card">
+        <h3 style="font-size:1.02rem;font-weight:900;margin-bottom:12px;">Shop Branding, Address &amp; Customer APK QR Link</h3>
+        <form id="settingsForm">
+          <div class="form-row">
+            <div class="form-group"><label for="setShopName">Shop Name</label><input class="form-control" id="setShopName" required></div>
+            <div class="form-group"><label for="setOwnerName">Owner Name</label><input class="form-control" id="setOwnerName" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="setPhone">Owner Mobile Number</label><input class="form-control" id="setPhone" type="tel" maxlength="10" required></div>
+            <div class="form-group"><label for="setHours">Opening Hours</label><input class="form-control" id="setHours"></div>
+          </div>
+          <div class="form-group"><label for="setAddress">Shop Address</label><input class="form-control" id="setAddress" required></div>
+          <div class="form-group"><label for="setMapUrl">Google Maps Pin URL</label><input class="form-control" id="setMapUrl" type="url" required></div>
+          <div class="form-group"><label for="setApkUrl">Customer APK Download / Hosted URL (for Sharing QR Card)</label><input class="form-control" id="setApkUrl" type="url" placeholder="https://example.com/navya-customer.apk"></div>
+          <div class="form-group"><label for="setUpiId">UPI ID (Optional)</label><input class="form-control" id="setUpiId" placeholder="9335778716@ybl"></div>
+          <div class="form-group"><label for="setHeadline">Top Banner Headline</label><input class="form-control" id="setHeadline"></div>
+          <div class="form-group"><label for="setDesc">Top Banner Description</label><textarea class="form-control" id="setDesc" rows="2"></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label for="setDelivFee">Delivery Charge (₹)</label><input class="form-control" id="setDelivFee" type="number" min="0"></div>
+            <div class="form-group"><label for="setFreeAbove">Free Delivery Above (₹)</label><input class="form-control" id="setFreeAbove" type="number" min="0"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <button type="submit" class="btn btn-primary" id="saveSetBtn">💾 Save Live Settings</button>
+            <button type="button" class="btn btn-dark" id="previewQrBtn">🎴 Preview &amp; Save QR Card</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button type="button" class="bnav-btn active" data-tab="orders"><div class="bpill">📦</div><span>Orders</span><span class="badge-count hidden" id="bnavPending">0</span></button>
+    <button type="button" class="bnav-btn" data-tab="menu"><div class="bpill">🍔</div><span>Menu</span></button>
+    <button type="button" class="bnav-btn" data-tab="tiffin"><div class="bpill">🍱</div><span>Tiffin</span></button>
+    <button type="button" class="bnav-btn" data-tab="customers"><div class="bpill">👥</div><span>Clients</span></button>
+    <button type="button" class="bnav-btn" data-tab="settings"><div class="bpill">⚙️</div><span>Settings</span></button>
+  </nav>
+</div>
+
+<!-- EDIT ITEM MODAL -->
+<div class="modal-overlay hidden" id="editItemModal">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 id="editItemTitle">Add Menu Item</h3><button type="button" class="close-btn" data-close="editItemModal">&times;</button></div>
+    <form id="editItemForm">
+      <input type="hidden" id="itemEditId">
+      <div class="form-group"><label for="itemEditName">Item Name</label><input class="form-control" id="itemEditName" required></div>
+      <div class="form-row">
+        <div class="form-group"><label for="itemEditCat">Category</label><select class="form-control" id="itemEditCat"><option value="fastfood">Burgers &amp; Snacks</option><option value="chinese">Chinese</option><option value="momos">Momos &amp; Rolls</option><option value="combos">Combos &amp; Thali</option><option value="beverages">Beverages</option></select></div>
+        <div class="form-group"><label for="itemEditPrice">Price (₹)</label><input class="form-control" id="itemEditPrice" type="number" min="1" required></div>
+      </div>
+      <div class="form-group"><label for="itemEditDesc">Description</label><textarea class="form-control" id="itemEditDesc" rows="2"></textarea></div>
+      <div class="form-group"><label>Food Icon</label><input type="hidden" id="itemEditEmoji" value="🍔"><div class="emoji-picker" id="emojiPicker"></div></div>
+      <div class="form-row" style="margin-bottom:14px;">
+        <label style="display:flex;align-items:center;gap:7px;font-size:0.84rem;font-weight:700;"><input type="checkbox" id="itemEditAvail" checked> Available</label>
+        <label style="display:flex;align-items:center;gap:7px;font-size:0.84rem;font-weight:700;"><input type="checkbox" id="itemEditFeat"> Popular Special</label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="saveItemBtn">Save Item</button>
+    </form>
+  </div>
+</div>
+
+<!-- QR INTRO CARD MODAL -->
+<div class="modal-overlay hidden" id="qrCardModal">
+  <div class="modal-box qr-modal-box" role="dialog" aria-modal="true">
+    <div class="intro-card-wrap">
+      <div class="intro-card-top">
+        <button type="button" class="intro-card-close" data-close="qrCardModal">&times;</button>
+        <div class="intro-crest">🍱</div>
+        <div style="font-size:1.15rem;font-weight:900;" id="qrShopName">Navya Fast Food Corner &amp; Tiffin Service</div>
+        <div style="font-size:0.74rem;color:#FEF3C7;margin-top:3px;">Fresh Fast Food • Chinese • Daily Tiffin Service</div>
+      </div>
+      <div class="intro-card-body">
+        <div class="qr-mode-tabs" id="qrModeTabs">
+          <button type="button" class="qr-mode-btn active" data-qrmode="apk">📱 Customer APK</button>
+          <button type="button" class="qr-mode-btn" data-qrmode="map">📍 Location QR</button>
+          <button type="button" class="qr-mode-btn" data-qrmode="wa">💬 WhatsApp QR</button>
+        </div>
+        <div class="qr-frame"><canvas id="qrCanvas" width="240" height="240"></canvas></div>
+        <div class="qr-caption" id="qrCaption">Scan karke Customer App open karein</div>
+        <div class="qr-details-box">
+          <div><span>👨‍🍳</span><strong>Owner: <span id="qrOwner">Prop. Pankaj</span></strong></div>
+          <div><span>📞</span><strong>Mob: <span id="qrPhone">9335778716</span></strong></div>
+          <div><span>📍</span><span id="qrAddress">Vill - Near Ghughera</span></div>
+          <div><span>🕒</span><span id="qrHours">10:00 AM – 10:30 PM</span></div>
+        </div>
+        <div class="qr-actions">
+          <button type="button" class="btn btn-amber btn-sm" id="dlPosterBtn">⬇️ Save Card</button>
+          <button type="button" class="btn btn-wa btn-sm" id="shareQrBtn">📤 Share</button>
+          <button type="button" class="btn btn-outline btn-sm" id="copyQrBtn" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.22);">📋 Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const CFG = Object.assign({
+    BACKEND_URL: "",
+    ADMIN_PHONE: "9335778716",
+    SYNC_POLL_MS: 8000,
+    MAP_DEFAULT: "https://maps.app.goo.gl/6TVJAdMtFHR9nXZX9"
+  }, window.NAVYA_CONFIG || {});
+  const HAS_BACKEND = /^https:\/\//i.test(String(CFG.BACKEND_URL || "").trim());
+
+  async function apiCall(action, payload = {}) {
+    if (!HAS_BACKEND) throw new Error("config.js mein BACKEND_URL paste karein.");
+    const resp = await fetch(CFG.BACKEND_URL.trim(), {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action, ...payload })
+    });
+    const text = await resp.text();
+    try { return JSON.parse(text); } catch { throw new Error("Invalid server response."); }
+  }
+
+  const QRGen = (() => {
+    const EXP = new Array(512), LOG = new Array(256).fill(0);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+    const rsEncode = (data, ecLen) => {
+      let poly = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const nxt = new Array(poly.length + 1).fill(0);
+        for (let j = 0; j < poly.length; j++) { nxt[j] ^= poly[j]; nxt[j + 1] ^= gfMul(poly[j], EXP[i]); }
+        poly = nxt;
+      }
+      const res = data.concat(new Array(ecLen).fill(0));
+      for (let i = 0; i < data.length; i++) {
+        const coef = res[i];
+        if (coef !== 0) for (let j = 1; j < poly.length; j++) res[i + j] ^= gfMul(poly[j], coef);
+      }
+      return res.slice(data.length);
+    };
+    const SPECS = [
+      [1, 16, 10, [[1, 16]], []], [2, 28, 16, [[1, 28]], [6, 18]], [3, 44, 26, [[1, 44]], [6, 22]],
+      [4, 64, 18, [[2, 32]], [6, 26]], [5, 86, 24, [[2, 43]], [6, 30]], [6, 108, 16, [[4, 27]], [6, 34]],
+      [7, 124, 18, [[4, 31]], [6, 22, 38]], [8, 154, 22, [[2, 38], [2, 39]], [6, 24, 42]],
+      [9, 182, 22, [[3, 36], [2, 37]], [6, 26, 46]], [10, 216, 26, [[4, 43], [1, 44]], [6, 28, 50]]
+    ];
+    const bchFormat = (ecM, mask) => {
+      const data = (ecM << 3) | mask; let rem = data << 10;
+      for (let i = 14; i >= 10; i--) if (rem & (1 << i)) rem ^= 0x537 << (i - 10);
+      return ((data << 10) | rem) ^ 0x5412;
+    };
+    const bchVersion = (ver) => {
+      let rem = ver << 12;
+      for (let i = 17; i >= 12; i--) if (rem & (1 << i)) rem ^= 0x1f25 << (i - 12);
+      return (ver << 12) | rem;
+    };
+    const maskFn = (m, r, c) => {
+      switch (m) {
+        case 0: return (r + c) % 2 === 0; case 1: return r % 2 === 0; case 2: return c % 3 === 0;
+        case 3: return (r + c) % 3 === 0; case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        case 5: return ((r * c) % 2) + ((r * c) % 3) === 0; case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      }
+    };
+    const penalty = (g, size) => {
+      let p = 0;
+      for (let r = 0; r < size; r++) {
+        let run = 1;
+        for (let c = 1; c < size; c++) { if (g[r][c] === g[r][c - 1]) run++; else { if (run >= 5) p += 3 + (run - 5); run = 1; } }
+        if (run >= 5) p += 3 + (run - 5);
+      }
+      for (let c = 0; c < size; c++) {
+        let run = 1;
+        for (let r = 1; r < size; r++) { if (g[r][c] === g[r - 1][c]) run++; else { if (run >= 5) p += 3 + (run - 5); run = 1; } }
+        if (run >= 5) p += 3 + (run - 5);
+      }
+      for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) {
+        const s = g[r][c] + g[r][c + 1] + g[r + 1][c] + g[r + 1][c + 1];
+        if (s === 0 || s === 4) p += 3;
+      }
+      let dark = 0; for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) dark += g[r][c];
+      return p + Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+    };
+    function encode(text) {
+      let raw = Array.from(new TextEncoder().encode(String(text || "")));
+      if (raw.length > 213) raw = raw.slice(0, 213);
+      const spec = SPECS.find(s => (4 + (s[0] <= 9 ? 8 : 16)) + 8 * raw.length <= s[1] * 8) || SPECS[SPECS.length - 1];
+      const [ver, totalDcw, ecLen, groups, align] = spec, size = 17 + 4 * ver;
+      const bits = [], push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+      push(0b0100, 4); push(raw.length, ver <= 9 ? 8 : 16); raw.forEach(b => push(b, 8));
+      push(0, Math.min(4, totalDcw * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+      const cw = []; for (let i = 0; i < bits.length; i += 8) { let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j]; cw.push(v); }
+      let pi = 0; while (cw.length < totalDcw) cw.push(pi++ % 2 === 0 ? 0xEC : 0x11);
+      const dblocks = [], eblocks = []; let idx = 0;
+      groups.forEach(([cnt, dlen]) => { for (let k = 0; k < cnt; k++) { const blk = cw.slice(idx, idx + dlen); idx += dlen; dblocks.push(blk); eblocks.push(rsEncode(blk, ecLen)); } });
+      const finalCw = [], maxD = Math.max(...dblocks.map(b => b.length));
+      for (let i = 0; i < maxD; i++) dblocks.forEach(b => { if (i < b.length) finalCw.push(b[i]); });
+      for (let i = 0; i < ecLen; i++) eblocks.forEach(b => finalCw.push(b[i]));
+      const dataBits = []; finalCw.forEach(byte => { for (let i = 7; i >= 0; i--) dataBits.push((byte >> i) & 1); });
+      const grid = Array.from({ length: size }, () => new Array(size).fill(0));
+      const isFunc = Array.from({ length: size }, () => new Array(size).fill(false));
+      const sm = (r, c, v) => { grid[r][c] = v ? 1 : 0; isFunc[r][c] = true; };
+      const finder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+          const r = r0 + dr, c = c0 + dc;
+          if (r >= 0 && r < size && c >= 0 && c < size)
+            sm(r, c, dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)));
+        }
+      };
+      finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+      for (let i = 8; i < size - 8; i++) { sm(6, i, i % 2 === 0); sm(i, 6, i % 2 === 0); }
+      for (const r of align) for (const c of align) {
+        if ((r < 9 && c < 9) || (r < 9 && c >= size - 8) || (r >= size - 8 && c < 9)) continue;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) sm(r + dr, c + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+      }
+      sm(size - 8, 8, 1);
+      for (let i = 0; i < 9; i++) { if (!isFunc[8][i]) sm(8, i, 0); if (!isFunc[i][8]) sm(i, 8, 0); }
+      for (let i = 0; i < 8; i++) { sm(8, size - 1 - i, 0); if (i < 7) sm(size - 1 - i, 8, 0); }
+      if (ver >= 7) { const vb = bchVersion(ver); for (let i = 0; i < 18; i++) { const bit = (vb >> i) & 1, a = size - 11 + (i % 3), b = Math.floor(i / 3); sm(b, a, bit); sm(a, b, bit); } }
+      let bi = 0, up = true;
+      for (let c = size - 1; c > 0; c -= 2) {
+        if (c === 6) c -= 1;
+        for (let ri = 0; ri < size; ri++) { const r = up ? size - 1 - ri : ri; for (const dc of [0, -1]) { const cc = c + dc; if (!isFunc[r][cc]) grid[r][cc] = bi < dataBits.length ? dataBits[bi++] : 0; } }
+        up = !up;
+      }
+      let bestG = null, bestP = Infinity;
+      for (let m = 0; m < 8; m++) {
+        const g = grid.map(row => row.slice());
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (!isFunc[r][c] && maskFn(m, r, c)) g[r][c] ^= 1;
+        const fb = bchFormat(0b00, m);
+        for (let i = 0; i < 6; i++) g[8][i] = (fb >> (14 - i)) & 1;
+        g[8][7] = (fb >> 8) & 1; g[8][8] = (fb >> 7) & 1; g[7][8] = (fb >> 6) & 1;
+        for (let i = 0; i < 6; i++) g[5 - i][8] = (fb >> (5 - i)) & 1;
+        for (let i = 0; i < 8; i++) g[size - 1 - i][8] = (fb >> (14 - i)) & 1;
+        for (let i = 0; i < 8; i++) g[8][size - 8 + i] = (fb >> (7 - i)) & 1;
+        const sc = penalty(g, size); if (sc < bestP) { bestP = sc; bestG = g; }
+      }
+      return bestG;
+    }
+    function drawToCanvas(canvas, text, fg = "#1C1411", bg = "#FFFFFF") {
+      const m = encode(text), n = m.length, q = 4, t = n + q * 2, px = Math.max(4, Math.floor(240 / t));
+      canvas.width = t * px; canvas.height = t * px;
+      const ctx = canvas.getContext("2d"); ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = fg;
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m[r][c]) ctx.fillRect((c + q) * px, (r + q) * px, px, px);
+    }
+    return { encode, drawToCanvas };
+  })();
+
+  const SESS_KEY = "navya_admin_apk_sess_v3", PREF_KEY = "navya_admin_apk_pref_v3";
+  const CATEGORY_META = { fastfood: "Burgers & Snacks", chinese: "Chinese", momos: "Momos & Rolls", combos: "Combos & Thali", beverages: "Beverages" };
+  const EMOJIS = ["🍔","🍟","🍕","🌭","🥪","🍜","🍝","🥟","🌯","🌮","🍛","🍱","🥗","🥘","🍲","☕","🥤","🥛","🧃","🍦","🍰","🌶️","🧀","🍽️"];
+  const readJson = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
+  const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  let session = readJson(SESS_KEY, null);
+  if (session && Number(session.expiresAt || 0) <= Date.now()) { session = null; localStorage.removeItem(SESS_KEY); }
+  let prefs = readJson(PREF_KEY, { soundOn: true });
+
+  let config = { shopName: "Navya Fast Food Corner & Tiffin Service", ownerName: "Prop. Pankaj", phone: "9335778716", address: "Vill - Near Ghughera", mapUrl: CFG.MAP_DEFAULT, apkUrl: "", upiId: "", hours: "10:00 AM – 10:30 PM", headline: "", desc: "", deliveryFee: 20, freeDeliveryAbove: 199, isOpen: true };
+  let menuItems = [], tiffinPlans = [], orders = [], customers = [];
+  let currentTab = "orders", currentOrderFilter = "all", currentQrMode = "apk";
+  let challengeId = "", activePhone = "", expTimer = null, cdTimer = null, knownIds = new Set(), toastTimer = null, online = HAS_BACKEND;
+
+  const esc = s => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+  const cleanPhone = p => { const d = String(p || "").replace(/\D/g, ""); return d.length > 10 ? d.slice(-10) : d; };
+  const safeUrl = (u, fb = CFG.MAP_DEFAULT) => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : fb;
+  const statusCls = st => ({ "Accepted":"accepted","Preparing":"preparing","Out for Delivery":"out","Delivered":"delivered","Rejected":"rejected","Not Available":"unavailable" }[st] || "pending");
+  const showToast = m => { const b = document.getElementById("toastBox"); b.textContent = m; b.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => b.classList.remove("show"), 2700); };
+
+  function playChime() {
+    if (!prefs.soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "triangle"; osc.frequency.setValueAtTime(880, ctx.currentTime); osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.14);
+      g.gain.setValueAtTime(0.22, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.45);
+    } catch {}
+  }
+
+  function showErr(m) {
+    const e = document.getElementById("loginErr"); e.textContent = m; e.classList.remove("hidden");
+    const c = document.getElementById("loginCard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+  }
+  function clearTimers() { clearInterval(expTimer); clearInterval(cdTimer); }
+  function startTimers(expSec, cdSec) {
+    clearTimers(); let eL = expSec, cL = cdSec;
+    const eEl = document.getElementById("otpExpLbl"), rBtn = document.getElementById("resendOtpBtn");
+    const fmt = s => `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+    eEl.textContent = `Valid for ${fmt(eL)}`; rBtn.disabled = true; rBtn.textContent = `Resend in ${cL}s`;
+    expTimer = setInterval(() => { eL--; if (eL <= 0) { clearInterval(expTimer); eEl.textContent = "OTP Expired!"; document.getElementById("verifyOtpBtn").disabled = true; } else eEl.textContent = `Valid for ${fmt(eL)}`; }, 1000);
+    cdTimer = setInterval(() => { cL--; if (cL <= 0) { clearInterval(cdTimer); rBtn.disabled = false; rBtn.textContent = "Resend OTP"; } else rBtn.textContent = `Resend in ${cL}s`; }, 1000);
+  }
+
+  function showGate() {
+    document.getElementById("loginGate").classList.remove("hidden");
+    document.getElementById("adminApp").classList.add("hidden");
+    document.getElementById("setupBanner").classList.toggle("hidden", HAS_BACKEND);
+    document.getElementById("sendOtpBtn").disabled = !HAS_BACKEND;
+  }
+  function showApp() {
+    document.getElementById("loginGate").classList.add("hidden");
+    document.getElementById("adminApp").classList.remove("hidden");
+  }
+
+  function forceLogout(msg) {
+    session = null; localStorage.removeItem(SESS_KEY); orders = []; customers = [];
+    clearTimers(); showGate(); if (msg) showToast(msg);
+  }
+
+  async function syncDashboard(silent = false) {
+    if (!session || !HAS_BACKEND) return;
+    try {
+      const res = await apiCall("admin_dashboard", { token: session.token });
+      if (res && res.ok) {
+        online = true;
+        config = { ...config, ...(res.config || {}) };
+        menuItems = res.menuItems || [];
+        tiffinPlans = res.tiffinPlans || [];
+        customers = res.customers || [];
+        const inc = res.orders || [];
+        const hasNew = knownIds.size > 0 && inc.some(o => !knownIds.has(o.id) && o.status === "Pending");
+        orders = inc; knownIds = new Set(inc.map(o => o.id));
+        if (hasNew) {
+          playChime();
+          const latest = inc.find(o => o.status === "Pending");
+          showToast(`🔔 Naya Customer Order: ${latest ? latest.id + " (" + latest.customerName + ")" : ""}`);
+        }
+        renderAll();
+        if (!silent) showToast("Live data synced!");
+      } else if (res && String(res.error || "").includes("UNAUTHORIZED")) {
+        forceLogout("Session expire ho gaya. Telegram OTP se dubara login karein.");
+      }
+    } catch {
+      online = false; updateSyncPill();
+      if (!silent) showToast("Server se connect nahi ho paya.");
+    }
+  }
+
+  function updateSyncPill() {
+    const p = document.getElementById("syncPill");
+    p.textContent = online ? "● LIVE SYNC" : "● OFFLINE";
+    p.classList.toggle("offline", !online);
+  }
+
+  function switchTab(t) {
+    currentTab = t;
+    document.querySelectorAll(".apanel").forEach(p => p.classList.remove("active"));
+    document.getElementById(`tab-${t}`)?.classList.add("active");
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderAll() {
+    document.getElementById("hdrShopName").textContent = (config.shopName.split("&")[0] || "Navya").trim() + " Admin";
+    document.getElementById("hdrOwnerLbl").textContent = config.ownerName;
+    document.getElementById("shopOpenLbl").textContent = config.isOpen ? "Shop OPEN" : "Shop CLOSED";
+    document.getElementById("shopOpenTrack").classList.toggle("on", config.isOpen);
+    document.getElementById("soundToggleBtn").textContent = prefs.soundOn ? "🔔" : "🔕";
+    updateSyncPill();
+
+    const pend = orders.filter(o => o.status === "Pending").length;
+    const rev = orders.filter(o => ["Accepted","Preparing","Out for Delivery","Delivered"].includes(o.status)).reduce((s,o) => s + Number(o.total || 0), 0);
+    const tifs = orders.filter(o => o.type === "tiffin").length;
+    const unav = menuItems.filter(m => !m.available).length;
+    document.getElementById("kpiPending").textContent = String(pend);
+    document.getElementById("kpiRevenue").textContent = `₹${rev}`;
+    document.getElementById("kpiOrders").textContent = String(orders.length);
+    document.getElementById("kpiTiffins").textContent = `${tifs} tiffin booking${tifs === 1 ? "" : "s"}`;
+    document.getElementById("kpiCustomers").textContent = String(customers.length);
+    document.getElementById("kpiUnavail").textContent = `${unav} item${unav === 1 ? "" : "s"} out of stock`;
+    const bp = document.getElementById("bnavPending");
+    bp.textContent = String(pend); bp.classList.toggle("hidden", pend === 0);
+
+    renderOrders(); renderMenu(); renderTiffins(); renderCustomers(); fillSettings();
+  }
+
+  function renderOrders() {
+    const list = currentOrderFilter === "all" ? orders : orders.filter(o => o.status === currentOrderFilter);
+    const el = document.getElementById("ordersList");
+    if (!list.length) { el.innerHTML = `<div class="card empty-state"><div class="big-em">📭</div><strong>Is filter mein koi order nahi hai.</strong></div>`; return; }
+    el.innerHTML = list.map(o => {
+      const cls = statusCls(o.status);
+      const wa = `https://wa.me/91${o.phone}?text=${encodeURIComponent(`Namaste ${o.customerName}, aapke order *${o.id}* (${config.shopName}) ka status: *${o.status}*.${o.adminNote ? " " + o.adminNote : ""}`)}`;
+      return `<div class="order-card is-${cls}">
+        <div class="order-head"><div><div class="order-id">${esc(o.id)} &bull; ${esc(o.customerName)}</div><div class="order-time">${o.type === "tiffin" ? "🍱 Tiffin" : "🍔 Fast Food"} &bull; ${esc(o.createdAt)}</div></div><span class="status-badge st-${cls}">${esc(o.status)}</span></div>
+        <div class="order-items-box"><strong>${esc(o.itemsText)}</strong>${o.custNote ? `<div style="font-size:0.78rem;color:#9A3412;margin-top:4px;">📝 Customer Note: ${esc(o.custNote)}</div>` : ""}</div>
+        <div class="order-info-line"><a href="tel:+91${esc(o.phone)}" style="color:var(--blue);font-weight:800;">📞 ${esc(o.phone)}</a><span>•</span><span>📍 ${esc(o.address)}</span><span>•</span><span>💳 ${esc(o.payment)}</span></div>
+        ${o.adminNote ? `<div class="order-note-banner">💬 Saved Note: ${esc(o.adminNote)}</div>` : ""}
+        <div class="order-total-row"><span class="order-total-amt">₹${Number(o.total)}</span><div style="display:flex;gap:6px;"><a class="btn btn-wa btn-sm" href="${wa}" target="_blank" rel="noopener noreferrer">💬 Msg Customer</a><button type="button" class="btn btn-soft-red btn-sm" data-delord="${esc(o.id)}">🗑</button></div></div>
+        <div style="margin-top:10px;"><input class="form-control" style="padding:7px 10px;font-size:0.8rem;" placeholder="Optional message (e.g. Ready in 25 min)" value="${esc(o.adminNote || "")}" data-noteid="${esc(o.id)}">
+          <div class="quick-note-chips">
+            <button type="button" class="qnote-chip" data-qn="Ready in 25 mins" data-tg="${esc(o.id)}">Ready in 25 min</button>
+            <button type="button" class="qnote-chip" data-qn="Abhi out of stock hai" data-tg="${esc(o.id)}">Out of stock</button>
+            <button type="button" class="qnote-chip" data-qn="Kitchen band hai abhi" data-tg="${esc(o.id)}">Kitchen closed</button>
+            <button type="button" class="qnote-chip" data-qn="Delivery area ke bahar hai" data-tg="${esc(o.id)}">Out of area</button>
+          </div>
+        </div>
+        <div class="admin-decision-bar">
+          <button type="button" class="btn btn-green btn-sm" data-st="Accepted" data-oid="${esc(o.id)}">✅ Accept</button>
+          <button type="button" class="btn btn-red btn-sm" data-st="Rejected" data-oid="${esc(o.id)}">❌ Reject</button>
+          <button type="button" class="btn btn-amber btn-sm" data-st="Not Available" data-oid="${esc(o.id)}">⚠️ Not Available</button>
+          <button type="button" class="btn btn-outline btn-sm" data-st="Preparing" data-oid="${esc(o.id)}">👨‍🍳 Preparing</button>
+          <button type="button" class="btn btn-blue btn-sm" data-st="Out for Delivery" data-oid="${esc(o.id)}">🛵 Out for Delivery</button>
+          <button type="button" class="btn btn-dark btn-sm" data-st="Delivered" data-oid="${esc(o.id)}">✔️ Delivered</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function renderMenu() {
+    const q = document.getElementById("menuSearchInp").value.trim().toLowerCase();
+    const list = menuItems.filter(m => !q || m.name.toLowerCase().includes(q));
+    document.getElementById("menuList").innerHTML = list.map(i => `
+      <div class="admin-item-row">
+        <div class="admin-item-left"><div class="admin-item-ico">${esc(i.emoji)}</div><div><strong>${esc(i.name)} ${i.featured ? "⭐" : ""}</strong><div class="sec-sub">${esc(CATEGORY_META[i.category] || i.category)}</div></div></div>
+        <div class="admin-item-actions">
+          <span class="sec-sub">₹</span><input type="number" class="inline-price" min="1" value="${Number(i.price)}" data-pid="${esc(i.id)}">
+          <button type="button" class="avail-pill ${i.available ? "is-on" : "is-off"}" data-av="${esc(i.id)}">${i.available ? "✓ Available" : "✗ Unavailable"}</button>
+          <button type="button" class="btn btn-outline btn-sm" data-ed="${esc(i.id)}">Edit</button>
+          <button type="button" class="btn btn-soft-red btn-sm" data-dl="${esc(i.id)}">Remove</button>
+        </div>
+      </div>`).join("") || `<div class="empty-state">No items found.</div>`;
+  }
+
+  function renderTiffins() {
+    document.getElementById("tiffinList").innerHTML = tiffinPlans.map(p => `
+      <div class="card" style="padding:13px;margin-bottom:10px;">
+        <div class="form-row">
+          <div class="form-group"><label>Plan Name</label><input class="form-control tf-n" data-tid="${esc(p.id)}" value="${esc(p.name)}"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Price (₹)</label><input class="form-control tf-p" type="number" min="1" data-tid="${esc(p.id)}" value="${Number(p.price)}"></div>
+            <div class="form-group"><label>Unit</label><input class="form-control tf-u" data-tid="${esc(p.id)}" value="${esc(p.unit)}"></div>
+          </div>
+        </div>
+        <div class="form-group"><label>Description</label><input class="form-control tf-d" data-tid="${esc(p.id)}" value="${esc(p.desc)}"></div>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" class="avail-pill ${p.available ? "is-on" : "is-off"}" data-tav="${esc(p.id)}">${p.available ? "✓ Available" : "✗ Unavailable"}</button>
+          <div style="display:flex;gap:6px;"><button type="button" class="btn btn-primary btn-sm" data-tsv="${esc(p.id)}">Save Plan</button><button type="button" class="btn btn-soft-red btn-sm" data-tdl="${esc(p.id)}">Remove</button></div>
+        </div>
+      </div>`).join("");
+  }
+
+  function renderCustomers() {
+    const q = document.getElementById("custSearchInp").value.trim().toLowerCase();
+    const list = customers.filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q) || (c.address || "").toLowerCase().includes(q));
+    const el = document.getElementById("customersList");
+    if (!list.length) { el.innerHTML = `<div class="empty-state"><div class="big-em">👥</div><strong>Abhi koi registered customer nahi mila.</strong></div>`; return; }
+    el.innerHTML = list.map(c => `
+      <div class="cust-dir-card">
+        <div>
+          <strong style="font-size:0.96rem;">👤 ${esc(c.name)}</strong>
+          <div class="sec-sub">📞 ${esc(c.phone)} &bull; Orders: <strong>${c.orderCount}</strong> &bull; Spend: <strong>₹${c.totalSpent}</strong></div>
+          ${c.address ? `<div class="sec-sub">📍 ${esc(c.address)}</div>` : ""}
+        </div>
+        <div style="display:flex;gap:6px;">
+          <a class="btn btn-blue btn-sm" href="tel:+91${esc(c.phone)}">📞 Call</a>
+          <a class="btn btn-wa btn-sm" href="https://wa.me/91${esc(c.phone)}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+        </div>
+      </div>`).join("");
+  }
+
+  function fillSettings() {
+    document.getElementById("setShopName").value = config.shopName;
+    document.getElementById("setOwnerName").value = config.ownerName;
+    document.getElementById("setPhone").value = config.phone;
+    document.getElementById("setHours").value = config.hours;
+    document.getElementById("setAddress").value = config.address;
+    document.getElementById("setMapUrl").value = config.mapUrl;
+    document.getElementById("setApkUrl").value = config.apkUrl || "";
+    document.getElementById("setUpiId").value = config.upiId || "";
+    document.getElementById("setHeadline").value = config.headline;
+    document.getElementById("setDesc").value = config.desc;
+    document.getElementById("setDelivFee").value = config.deliveryFee;
+    document.getElementById("setFreeAbove").value = config.freeDeliveryAbove;
+  }
+
+  function openItemEditor(id = null) {
+    const it = id ? menuItems.find(m => m.id === id) : null;
+    document.getElementById("editItemTitle").textContent = it ? "Edit Menu Item" : "Add New Menu Item";
+    document.getElementById("itemEditId").value = it ? it.id : "";
+    document.getElementById("itemEditName").value = it ? it.name : "";
+    document.getElementById("itemEditCat").value = it ? it.category : "fastfood";
+    document.getElementById("itemEditPrice").value = it ? it.price : "";
+    document.getElementById("itemEditDesc").value = it ? (it.desc || "") : "";
+    const em = it ? (it.emoji || "🍔") : "🍔";
+    document.getElementById("itemEditEmoji").value = em;
+    document.getElementById("itemEditAvail").checked = it ? Boolean(it.available) : true;
+    document.getElementById("itemEditFeat").checked = it ? Boolean(it.featured) : false;
+    const pk = document.getElementById("emojiPicker");
+    pk.innerHTML = EMOJIS.map(e => `<button type="button" class="emoji-opt ${e === em ? "sel" : ""}" data-em="${e}">${e}</button>`).join("");
+    pk.querySelectorAll(".emoji-opt").forEach(b => b.onclick = () => { document.getElementById("itemEditEmoji").value = b.dataset.em; pk.querySelectorAll(".emoji-opt").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); });
+    document.getElementById("editItemModal").classList.remove("hidden");
+  }
+
+  function qrPayload(m) {
+    if (m === "map") return { text: safeUrl(config.mapUrl), caption: "Scan for exact Google Maps Location Pin" };
+    if (m === "wa") return { text: `https://wa.me/91${config.phone}?text=${encodeURIComponent(`Namaste ${config.ownerName}! Mujhe ${config.shopName} ka menu / tiffin info chahiye.`)}`, caption: "Scan to chat on WhatsApp" };
+    const link = (config.apkUrl && /^https?:\/\//i.test(config.apkUrl)) ? config.apkUrl : `https://wa.me/91${config.phone}?text=${encodeURIComponent("Please share Navya Fast Food Corner Customer APK!")}`;
+    return { text: link, caption: config.apkUrl ? "Scan to open / download Customer APK" : "Settings mein Customer APK URL dalein" };
+  }
+  function renderQr() {
+    document.getElementById("qrShopName").textContent = config.shopName;
+    document.getElementById("qrOwner").textContent = config.ownerName;
+    document.getElementById("qrPhone").textContent = config.phone;
+    document.getElementById("qrAddress").textContent = config.address;
+    document.getElementById("qrHours").textContent = config.hours;
+    const { text, caption } = qrPayload(currentQrMode);
+    document.getElementById("qrCaption").textContent = caption;
+    QRGen.drawToCanvas(document.getElementById("qrCanvas"), text, "#1C1411", "#FFFFFF");
+  }
+  function downloadPoster() {
+    const { text, caption } = qrPayload(currentQrMode);
+    const W = 900, H = 1280, cvs = document.createElement("canvas"); cvs.width = W; cvs.height = H;
+    const ctx = cvs.getContext("2d"), bg = ctx.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,"#1C120F"); bg.addColorStop(0.55,"#2E1510"); bg.addColorStop(1,"#160E0C");
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H); ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 10; ctx.strokeRect(26,26,W-52,H-52);
+    const hg = ctx.createLinearGradient(30,30,W-30,310); hg.addColorStop(0,"#991B1B"); hg.addColorStop(0.55,"#DC2626"); hg.addColorStop(1,"#EA580C");
+    ctx.fillStyle = hg; ctx.fillRect(31,31,W-62,270);
+    ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.font = "bold 50px sans-serif";
+    let line = "", lines = [];
+    for (const w of config.shopName.split(" ")) { const t = line ? `${line} ${w}` : w; if (ctx.measureText(t).width > W - 140) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line);
+    let y = lines.length > 1 ? 128 : 162; for (const l of lines.slice(0,2)) { ctx.fillText(l, W/2, y); y += 58; }
+    ctx.fillStyle = "#FEF3C7"; ctx.font = "600 26px sans-serif"; ctx.fillText("Fresh Fast Food  •  Chinese  •  Daily Tiffin Service", W/2, 255);
+    const qrS = 460, qx = (W-qrS)/2, qy = 370;
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.roundRect(qx-28, qy-28, qrS+56, qrS+56, 32); ctx.fill();
+    const tmp = document.createElement("canvas"); QRGen.drawToCanvas(tmp, text, "#1C1411", "#FFFFFF");
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, qx, qy, qrS, qrS);
+    ctx.fillStyle = "#FDE68A"; ctx.font = "bold 28px sans-serif";
+    ctx.fillText(currentQrMode === "map" ? "SCAN FOR GOOGLE MAPS LOCATION" : (currentQrMode === "wa" ? "SCAN TO CHAT ON WHATSAPP" : "SCAN FOR CUSTOMER APP / APK"), W/2, 910);
+    ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.beginPath(); ctx.roundRect(90,955,W-180,220,24); ctx.fill();
+    ctx.strokeStyle = "rgba(245,158,11,0.45)"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 34px sans-serif"; ctx.fillText(`Owner: ${config.ownerName}`, W/2, 1020);
+    ctx.fillStyle = "#FDE68A"; ctx.font = "bold 38px sans-serif"; ctx.fillText(`Mob: ${config.phone}`, W/2, 1075);
+    ctx.fillStyle = "#EFE6DD"; ctx.font = "600 28px sans-serif"; ctx.fillText(`${config.address}  •  ${config.hours}`, W/2, 1132);
+    ctx.fillStyle = "#D6C7BC"; ctx.font = "500 21px sans-serif"; ctx.fillText(caption, W/2, 1218);
+    const a = document.createElement("a"); a.download = "navya-customer-qr-poster.png"; a.href = cvs.toDataURL("image/png"); a.click();
+    showToast("QR Poster PNG downloaded!");
+  }
+
+  async function sendOtp(phone) {
+    document.getElementById("loginErr").classList.add("hidden");
+    if (!HAS_BACKEND) return showErr("Pehle config.js mein BACKEND_URL paste karein.");
+    if (phone.length !== 10) return showErr("Valid 10-digit Admin mobile number daalein.");
+    const btn = document.getElementById("sendOtpBtn"); btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Sending OTP...`;
+    try {
+      const res = await apiCall("send_admin_otp", { phone });
+      if (!res || !res.ok) throw new Error((res && res.error) || "OTP send fail.");
+      challengeId = res.challengeId; activePhone = phone;
+      document.getElementById("otpSentMsg").textContent = res.deliveryInfo || `6-digit OTP aapke Telegram Bot (${res.maskedPhone}) par bhej diya gaya hai.`;
+      document.getElementById("otpStep1").classList.add("hidden");
+      document.getElementById("otpStep2").classList.remove("hidden");
+      document.getElementById("verifyOtpBtn").disabled = false;
+      document.getElementById("adminOtpInp").value = "";
+      document.getElementById("adminOtpInp").focus();
+      startTimers(res.expiresInSec || 300, res.cooldownSec || 60);
+      showToast("OTP Telegram Bot par bhej diya gaya!");
+    } catch (err) { showErr(String(err.message || err)); }
+    finally { btn.disabled = !HAS_BACKEND; btn.textContent = "✈️ Send 6-Digit OTP on Telegram"; }
+  }
+
+  function bind() {
+    document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.add("hidden"));
+    document.querySelectorAll(".modal-overlay").forEach(o => o.onclick = e => { if (e.target === o) o.classList.add("hidden"); });
+
+    document.getElementById("otpStep1").onsubmit = e => { e.preventDefault(); sendOtp(cleanPhone(document.getElementById("adminPhoneInp").value)); };
+    document.getElementById("resendOtpBtn").onclick = () => { if (activePhone) sendOtp(activePhone); };
+    document.getElementById("backNumBtn").onclick = () => { clearTimers(); document.getElementById("otpStep2").classList.add("hidden"); document.getElementById("otpStep1").classList.remove("hidden"); };
+    document.getElementById("otpStep2").onsubmit = async e => {
+      e.preventDefault();
+      const otp = document.getElementById("adminOtpInp").value.replace(/\D/g, "");
+      if (otp.length !== 6) return showErr("6-digit OTP daalein.");
+      const btn = document.getElementById("verifyOtpBtn"); btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Verifying...`;
+      try {
+        const res = await apiCall("verify_admin_otp", { phone: activePhone, challengeId, otp });
+        if (!res || !res.ok) throw new Error((res && res.error) || "Wrong OTP.");
+        clearTimers();
+        session = { phone: res.admin.phone, ownerName: res.admin.ownerName, token: res.token, expiresAt: res.expiresAt };
+        writeJson(SESS_KEY, session);
+        showApp(); await syncDashboard(true); showToast("Admin Panel Unlocked!");
+      } catch (err) { showErr(String(err.message || err)); }
+      finally { btn.disabled = false; btn.textContent = "🔓 Verify OTP & Unlock Admin"; }
+    };
+
+    document.getElementById("logoutBtn").onclick = async () => { const t = session?.token; forceLogout("Logged out."); if (t && HAS_BACKEND) { try { await apiCall("admin_logout", { token: t }); } catch {} } };
+    document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.getElementById("soundToggleBtn").onclick = () => { prefs.soundOn = !prefs.soundOn; writeJson(PREF_KEY, prefs); renderAll(); if (prefs.soundOn) playChime(); };
+    document.getElementById("shopOpenToggle").onclick = async () => {
+      const next = !config.isOpen; config.isOpen = next; renderAll();
+      try { const r = await apiCall("admin_save_config", { token: session.token, config: { isOpen: next } }); if (!r || !r.ok) throw new Error(); showToast(next ? "Shop OPEN!" : "Shop CLOSED!"); }
+      catch { config.isOpen = !next; renderAll(); showToast("Update failed."); }
+    };
+    document.getElementById("syncNowBtn").onclick = () => syncDashboard(false);
+    document.getElementById("refreshCustBtn").onclick = () => syncDashboard(false);
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const h = ["Order ID","Date","Type","Customer","Phone","Address","Items","Payment","Total","Status","Admin Note"];
+      const ce = v => `"${String(v ?? "").replaceAll('"','""')}"`;
+      const csv = [h.join(","), ...orders.map(o => [o.id,o.createdAt,o.type,o.customerName,o.phone,o.address,o.itemsText,o.payment,o.total,o.status,o.adminNote||""].map(ce).join(","))].join("\n");
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      const a = document.createElement("a"); a.href = url; a.download = "navya-orders.csv"; a.click(); URL.revokeObjectURL(url);
+    };
+
+    document.querySelectorAll("#orderFilters .chip").forEach(c => c.onclick = () => { currentOrderFilter = c.dataset.of; document.querySelectorAll("#orderFilters .chip").forEach(x => x.classList.toggle("active", x === c)); renderOrders(); });
+    document.getElementById("ordersList").onclick = async e => {
+      const qn = e.target.closest("[data-qn]"); if (qn) { const i = document.querySelector(`[data-noteid="${CSS.escape(qn.dataset.tg)}"]`); if (i) i.value = qn.dataset.qn; return; }
+      const sb = e.target.closest("[data-st]");
+      if (sb) {
+        const oid = sb.dataset.oid, status = sb.dataset.st, note = document.querySelector(`[data-noteid="${CSS.escape(oid)}"]`)?.value.trim() || "";
+        sb.disabled = true;
+        try {
+          const r = await apiCall("admin_update_order", { token: session.token, orderId: oid, status, adminNote: note });
+          if (!r || !r.ok) throw new Error(r && r.error);
+          const o = orders.find(x => x.id === oid); if (o) { o.status = status; o.adminNote = note; }
+          renderAll(); showToast(`${oid} → ${status}`);
+        } catch (err) { showToast(String(err.message || err)); }
+        finally { sb.disabled = false; }
+        return;
+      }
+      const db = e.target.closest("[data-delord]");
+      if (db && confirm(`Order ${db.dataset.delord} delete karna hai?`)) {
+        try { const r = await apiCall("admin_delete_order", { token: session.token, orderId: db.dataset.delord }); if (r && r.ok) { orders = orders.filter(x => x.id !== db.dataset.delord); renderAll(); showToast("Deleted."); } } catch {}
+      }
+    };
+
+    document.getElementById("addItemBtn").onclick = () => openItemEditor(null);
+    document.getElementById("menuSearchInp").oninput = renderMenu;
+    document.getElementById("custSearchInp").oninput = renderCustomers;
+    document.getElementById("menuList").onclick = async e => {
+      const av = e.target.closest("[data-av]");
+      if (av) { const i = menuItems.find(m => m.id === av.dataset.av); if (!i) return; const r = await apiCall("admin_save_menu_item", { token: session.token, item: { ...i, available: !i.available } }); if (r && r.ok) { menuItems = r.menuItems; renderAll(); showToast(`${i.name} updated!`); } return; }
+      const ed = e.target.closest("[data-ed]"); if (ed) return openItemEditor(ed.dataset.ed);
+      const dl = e.target.closest("[data-dl]"); if (dl && confirm("Remove this item?")) { const r = await apiCall("admin_delete_menu_item", { token: session.token, itemId: dl.dataset.dl }); if (r && r.ok) { menuItems = r.menuItems; renderAll(); showToast("Removed."); } }
+    };
+    document.getElementById("menuList").onchange = async e => {
+      if (!e.target.classList.contains("inline-price")) return;
+      const i = menuItems.find(m => m.id === e.target.dataset.pid); if (!i) return;
+      const p = Math.max(1, Number(e.target.value) || i.price);
+      const r = await apiCall("admin_save_menu_item", { token: session.token, item: { ...i, price: p } });
+      if (r && r.ok) { menuItems = r.menuItems; renderAll(); showToast(`${i.name} → ₹${p}`); }
+    };
+    document.getElementById("editItemForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("itemEditId").value;
+      const item = { id: id || `m${Date.now()}`, name: document.getElementById("itemEditName").value.trim(), category: document.getElementById("itemEditCat").value, price: Math.max(1, Number(document.getElementById("itemEditPrice").value) || 50), desc: document.getElementById("itemEditDesc").value.trim(), emoji: document.getElementById("itemEditEmoji").value || "🍽️", available: document.getElementById("itemEditAvail").checked, featured: document.getElementById("itemEditFeat").checked };
+      const r = await apiCall("admin_save_menu_item", { token: session.token, item });
+      if (r && r.ok) { menuItems = r.menuItems; document.getElementById("editItemModal").classList.add("hidden"); renderAll(); showToast("Menu updated live!"); }
+    };
+
+    document.getElementById("addTiffinBtn").onclick = async () => {
+      const plan = { id: `t${Date.now()}`, name: "New Tiffin Plan", price: 1800, unit: "Per Month", desc: "Roti, Sabzi, Dal, Rice & Salad.", badge: "", popular: false, available: true };
+      const r = await apiCall("admin_save_tiffin_plan", { token: session.token, plan });
+      if (r && r.ok) { tiffinPlans = r.tiffinPlans; renderAll(); showToast("Plan added!"); }
+    };
+    document.getElementById("tiffinList").onclick = async e => {
+      const av = e.target.closest("[data-tav]");
+      if (av) { const p = tiffinPlans.find(x => x.id === av.dataset.tav); if (!p) return; const r = await apiCall("admin_save_tiffin_plan", { token: session.token, plan: { ...p, available: !p.available } }); if (r && r.ok) { tiffinPlans = r.tiffinPlans; renderAll(); } return; }
+      const sv = e.target.closest("[data-tsv]");
+      if (sv) {
+        const id = sv.dataset.tsv, p = tiffinPlans.find(x => x.id === id); if (!p) return;
+        const upd = { ...p, name: document.querySelector(`.tf-n[data-tid="${CSS.escape(id)}"]`).value.trim(), price: Math.max(1, Number(document.querySelector(`.tf-p[data-tid="${CSS.escape(id)}"]`).value) || p.price), unit: document.querySelector(`.tf-u[data-tid="${CSS.escape(id)}"]`).value.trim(), desc: document.querySelector(`.tf-d[data-tid="${CSS.escape(id)}"]`).value.trim() };
+        const r = await apiCall("admin_save_tiffin_plan", { token: session.token, plan: upd });
+        if (r && r.ok) { tiffinPlans = r.tiffinPlans; renderAll(); showToast("Plan saved live!"); }
+        return;
+      }
+      const dl = e.target.closest("[data-tdl]"); if (dl && confirm("Remove plan?")) { const r = await apiCall("admin_delete_tiffin_plan", { token: session.token, planId: dl.dataset.tdl }); if (r && r.ok) { tiffinPlans = r.tiffinPlans; renderAll(); showToast("Removed."); } }
+    };
+
+    document.getElementById("settingsForm").onsubmit = async e => {
+      e.preventDefault();
+      const rawApk = document.getElementById("setApkUrl").value.trim();
+      const cfg = { shopName: document.getElementById("setShopName").value.trim(), ownerName: document.getElementById("setOwnerName").value.trim(), phone: cleanPhone(document.getElementById("setPhone").value) || "9335778716", hours: document.getElementById("setHours").value.trim(), address: document.getElementById("setAddress").value.trim(), mapUrl: safeUrl(document.getElementById("setMapUrl").value), apkUrl: /^https?:\/\//i.test(rawApk) ? rawApk : "", upiId: document.getElementById("setUpiId").value.trim(), headline: document.getElementById("setHeadline").value.trim(), desc: document.getElementById("setDesc").value.trim(), deliveryFee: Math.max(0, Number(document.getElementById("setDelivFee").value) || 0), freeDeliveryAbove: Math.max(0, Number(document.getElementById("setFreeAbove").value) || 0), isOpen: config.isOpen };
+      const r = await apiCall("admin_save_config", { token: session.token, config: cfg });
+      if (r && r.ok) { config = { ...config, ...(r.config || cfg) }; renderAll(); showToast("Settings Customer APK par update ho gayi!"); }
+    };
+
+    const openQr = () => { renderQr(); document.getElementById("qrCardModal").classList.remove("hidden"); };
+    document.getElementById("hdrQrBtn").onclick = openQr;
+    document.getElementById("previewQrBtn").onclick = openQr;
+    document.querySelectorAll("#qrModeTabs .qr-mode-btn").forEach(b => b.onclick = () => { currentQrMode = b.dataset.qrmode; document.querySelectorAll("#qrModeTabs .qr-mode-btn").forEach(x => x.classList.toggle("active", x === b)); renderQr(); });
+    document.getElementById("dlPosterBtn").onclick = downloadPoster;
+    document.getElementById("shareQrBtn").onclick = async () => { const t = `${config.shopName}\nOwner: ${config.ownerName} (${config.phone})\nAddress: ${config.address}\nLocation: ${safeUrl(config.mapUrl)}\nCustomer App: ${qrPayload("apk").text}`; if (navigator.share) { try { await navigator.share({ title: config.shopName, text: t }); return; } catch {} } window.open(`https://wa.me/?text=${encodeURIComponent(t)}`, "_blank", "noopener,noreferrer"); };
+    document.getElementById("copyQrBtn").onclick = async () => { try { await navigator.clipboard.writeText(qrPayload(currentQrMode).text); showToast("QR link copied!"); } catch {} };
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("./navya-admin-sw.js").catch(() => {});
+    bind();
+    if (session && HAS_BACKEND) { showApp(); syncDashboard(true); } else showGate();
+    if (HAS_BACKEND) {
+      setInterval(() => { if (document.visibilityState === "visible" && session) syncDashboard(true); }, CFG.SYNC_POLL_MS);
+    }
+  });
+})();
+</script>
+</body>
+</html>
